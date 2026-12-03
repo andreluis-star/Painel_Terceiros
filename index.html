@@ -3021,6 +3021,17 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   const absReg = (pid,d) => { const m=ABSD.mes[d.slice(0,7)]; const e=m&&m[pid]&&m[pid][d.slice(8,10)]; return e&&e.c ? String(e.c).toUpperCase() : null; };
   const absIsUtil = d => { const w=absPd(d).getDay(); return w!==0 && w!==6 && !ABSD.feriados[d]; };
   const absYmLabel = ym => MES_ABBR[+ym.slice(5,7)-1]+'/'+ym.slice(2,4);
+  // Meses válidos da base: ignora chaves fora do padrão, anos impossíveis
+  // (ex.: 0001, 1901 — lixo gerado por uma reativação com desligamento
+  // importado como 01/01/0001) e meses futuros. O início é o primeiro mês com
+  // lançamentos de pelo menos 3 colaboradores, para que um único registro
+  // perdido no passado não faça o painel varrer décadas de dias vazios.
+  function absMonths(){
+    const cur = absToday().slice(0,7);
+    const ok = Object.keys(ABSD.mes).filter(k => /^\d{4}-\d{2}$/.test(k) && k >= '2020-01' && k <= cur).sort();
+    const ini = ok.find(k => Object.keys(ABSD.mes[k]||{}).length >= 3) || ok[0];
+    return ini ? ok.filter(k => k >= ini) : [];
+  }
   const absInRange = (ym, range) => { if(!range) return true; const k=monthKey(absYmLabel(ym)); return k!=null && k>=range.start && k<=range.end; };
   // Sigla do sistema -> sigla usada nos gráficos do painel.
   function absPanelCode(c){
@@ -3060,7 +3071,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   // com os mesmos cálculos. Cada pessoa vira uma "coluna" por função que já
   // ocupou, e o lançamento do dia vai para a função que ela tinha naquele dia.
   function buildColabFromAbs(){
-    const months = Object.keys(ABSD.mes).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
+    const months = absMonths();
     if(!months.length) throw new Error('nenhum lançamento encontrado na base ABSENTEÍSMO');
     const t = absToday();
     let last = absMonthEnd(months[months.length-1]); if(last > t) last = t;
@@ -3089,7 +3100,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   // ---- Abas 13 (Ajudantes) e 14 (Conferentes): quadro e absenteísmo por função ----
   function absRoleMonthly(role, range){
     const t = absToday();
-    const months = Object.keys(ABSD.mes).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
+    const months = absMonths();
     const out = [];
     if(!months.length) return out;
     for(let ym = months[0]; ym <= t.slice(0,7); ym = absIso(new Date(+ym.slice(0,4), +ym.slice(5,7), 1)).slice(0,7)){
