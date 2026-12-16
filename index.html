@@ -347,7 +347,28 @@ body.presentation .card > .card-head .sub{ display:none; }
 .login-remember label{font-size:12px;color:var(--ink-dim);cursor:pointer;letter-spacing:0;text-transform:none;font-weight:500;margin:0;}
 body.locked > *:not(#loginScreen){display:none !important}
 
-/* ===== 23 · Apresentações do P.E. ===== */
+/* ===== 23 · Estoque ===== */
+.est-filtros{align-items:flex-end}
+.est-filtros label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-dim)}
+.est-filtros input{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px;outline:none;color-scheme:dark}
+html[data-tema="portoex"] .est-filtros input{color-scheme:light}
+.est-nota{margin-left:auto;font-size:12px;color:var(--ink-muted);align-self:center}
+#est-colab .kpi-grid{grid-template-columns:repeat(3,1fr)}
+.page[data-page="estoque"] .card{min-width:0}
+.page[data-page="estoque"] .kpi-value{overflow-wrap:anywhere}
+.est-emp{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:12px;align-items:center;margin-bottom:12px}
+.est-emp .nome{font-weight:600;font-size:13px}
+.est-emp .tot{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+.est-faixa{display:flex;gap:2px;min-width:0}
+.est-seg{height:46px;border:0;padding:0;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;font-size:11px;line-height:1.2;overflow:hidden;white-space:nowrap;min-width:0;cursor:default}
+.est-seg b{font-size:15px;font-weight:700}
+.est-seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.est-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-dim);margin-top:14px}
+.est-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#estDica{position:fixed;z-index:300;background:#0F2547;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 12px;font-size:12px;line-height:1.5;white-space:pre-line;pointer-events:none;display:none;max-width:260px}
+@media (max-width:640px){#est-colab .kpi-grid{grid-template-columns:1fr}.est-nota{margin-left:0}.est-emp{grid-template-columns:minmax(0,1fr) 48px;gap:4px 8px}.est-emp .nome{grid-column:1/-1}}
+
+/* ===== 24 · Apresentações do P.E. ===== */
 .pe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
 .pe-card{appearance:none;font-family:inherit;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
 .pe-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
@@ -1104,10 +1125,59 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     </div>
     <div class="insight" id="insight-consumo"></div>
   </section>
-  <!-- 23 · APRESENTAÇÕES DO P.E. (Planejamento Estratégico) 2026 -->
+  <!-- 23 · ESTOQUE (app ESTOQUE — mesmos dados e regras do DASCH-ESTOQUE) -->
+  <section class="page" data-page="estoque">
+    <div class="page-head">
+      <div class="eyebrow">23 · ESTOQUE</div>
+      <h2>ESTOQUE</h2>
+      <p>Movimentações, pallets armazenados e demandas do setor de Estoque, lidos ao vivo do app <strong>ESTOQUE</strong> com as mesmas regras do Dashboard Estoque. Esta aba tem filtro de datas próprio.</p>
+    </div>
+    <div class="dex-toolbar est-filtros">
+      <div class="dex-seg">
+        <button type="button" class="toggle-btn active" data-est="geral">Geral</button>
+        <button type="button" class="toggle-btn" data-est="colab">Colaborador</button>
+      </div>
+      <label>De<input type="date" id="estDe"></label>
+      <label>Até<input type="date" id="estAte"></label>
+      <button type="button" class="toggle-btn" id="estTudo">Todo o período</button>
+      <span class="est-nota" id="estNota"></span>
+    </div>
+    <div id="est-status" class="insight" style="display:none;margin:0 0 14px"></div>
+
+    <div id="est-geral">
+      <div class="kpi-grid" id="kpi-est-geral"></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Movimentação de pallets por mês</h3><div class="sub">Entradas mais saídas de pallets</div></div><span class="card-tag">PALLETS</span></div>
+        <div class="chart-wrap short"><canvas id="chartEstPalMes"></canvas></div>
+      </div>
+      <div class="row cols-2" style="margin-top:14px">
+        <div class="card"><div class="card-head"><div><h3>Pallets armazenados por cliente</h3><div class="sub">Saldo na data final do filtro, 9 maiores</div></div></div><div class="chart-wrap"><canvas id="chartEstPalCli"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><h3>Operações realizadas por cliente</h3><div class="sub">Lançamentos no período, 9 maiores</div></div></div><div class="chart-wrap"><canvas id="chartEstOpCli"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Operações por mês</h3><div class="sub">Lançamentos em cada mês</div></div><span class="card-tag">OPERAÇÕES</span></div>
+        <div class="chart-wrap short"><canvas id="chartEstOpMes"></canvas></div>
+      </div>
+    </div>
+
+    <div id="est-colab" style="display:none">
+      <div class="kpi-grid" id="kpi-est-colab"></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Movimentação detalhada</h3><div class="sub">Operações de cada colaborador por empresa. Passe o mouse ou toque na faixa para ver separações e entradas</div></div></div>
+        <div id="estEmp"></div><div class="est-leg" id="estLeg"></div>
+      </div>
+      <div class="row cols-3" style="margin-top:14px">
+        <div class="card"><div class="card-head"><div><h3>Total de demandas por colaborador</h3><div class="sub">Lançamentos e participação</div></div></div><div class="chart-wrap short"><canvas id="chartEstDem"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><h3>Unidades movimentadas por colaborador</h3><div class="sub">Soma das unidades lançadas</div></div></div><div class="chart-wrap short"><canvas id="chartEstUni"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><h3>Status operacional</h3><div class="sub">Pendente = pedido aguardando retirada</div></div></div><div class="chart-wrap short"><canvas id="chartEstStatus"></canvas></div></div>
+      </div>
+    </div>
+    <div id="estDica" role="status"></div>
+  </section>
+  <!-- 24 · APRESENTAÇÕES DO P.E. (Planejamento Estratégico) 2026 -->
   <section class="page" data-page="pe2026">
     <div class="page-head">
-      <div class="eyebrow">23 · Apres. P.E. 2026</div>
+      <div class="eyebrow">24 · Apres. P.E. 2026</div>
       <h2>Apresentações do Planejamento Estratégico 2026</h2>
       <p>Apresentações mensais do P.E. da Logística Interna. Clique no mês para abrir.</p>
     </div>
@@ -1830,7 +1900,8 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     {id:'paletes_sp', label:'Paletes SP', num:'20'},
     {id:'braft', label:'BRAFT', num:'21'},
     {id:'consumo', label:'Consumo', num:'22'},
-    {id:'pe2026', label:'Apres. P.E. 2026', num:'23'},
+    {id:'estoque', label:'ESTOQUE', num:'23'},
+    {id:'pe2026', label:'Apres. P.E. 2026', num:'24'},
   ];
   const raf = (typeof requestAnimationFrame === 'function') ? requestAnimationFrame : (fn => setTimeout(fn, 16));
   let currentPageIdx = 0;
@@ -5206,8 +5277,215 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   });
 })();
 </script>
+<!-- ============ ABA ESTOQUE (23) · app ESTOQUE (independente) ============ -->
 <script>
-/* ============ 23 · APRESENTAÇÕES DO P.E. 2026 ============
+(function(){
+  "use strict";
+  // Fonte: Realtime Database do app ESTOQUE (projeto estoquemov), só leitura — a mesma
+  // do DASCH-ESTOQUE e do GESTAO_ESTOQUE:
+  //   estoque/mov/{AAAA-MM}/{id}           = lançamentos
+  //   estoque/ocupacao/{AAAA-MM}/{CLIENTE} = fechamento de paletes do mês
+  // A base exige login anônimo do Firebase. Aqui ele é feito por REST, e não pelo SDK,
+  // para não interferir no app Firebase padrão usado pela aba Mattel.
+  var DB="https://estoquemov-default-rtdb.firebaseio.com/estoque/", KEY="AIzaSyC7z_sLiojkDBmOFK4pjSCqFACzArfZDts";
+  var LS="portoex_estoque_rt", REFRESH_MS=5*60*1000;
+  var MES=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+  var AZUL="#4d9fff", LARANJA="#ff5b3a", CLARO=window.portoexTema==="portoex";
+  var loaded=false, loading=false, charts={}, MOVS={}, OCUP={}, TODOS=[], RAW=[], tela="geral", mexeu={}, hora="", tok=null, tokAte=0;
+
+  function $(id){ return document.getElementById(id); }
+  function p2(n){ return String(n).padStart(2,"0"); }
+  function up(s){ return String(s==null?"":s).trim().toUpperCase(); }
+  function norm(s){ return up(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," "); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function fmt(n){ return Math.round(n||0).toLocaleString("pt-BR"); }
+  function pct(v,t){ return (t?v/t*100:0).toFixed(1).replace(".",",")+"%"; }
+  function isoDe(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
+  function mesMais(m,k){ var p=m.split("-"), d=new Date(+p[0],+p[1]-1+k,1); return d.getFullYear()+"-"+p2(d.getMonth()+1); }
+  function ultimoDia(m){ var p=m.split("-"); return m+"-"+p2(new Date(+p[0],+p[1],0).getDate()); }
+  function setStatus(txt,err){ var el=$("est-status"); el.style.display=txt?"block":"none"; el.className="insight"+(err?" warn":""); el.textContent=txt||""; }
+
+  // ---- acesso à base ----
+  function post(url,tipo,body){ return fetch(url+"?key="+KEY,{method:"POST",headers:{"Content-Type":tipo},body:body}).then(function(r){ if(!r.ok) throw new Error("login anônimo: HTTP "+r.status); return r.json(); }); }
+  function guardar(id,refresh,seg){ tok=id; tokAte=Date.now()+(+seg-120)*1000; try{ localStorage.setItem(LS,refresh); }catch(e){} return tok; }
+  function novoLogin(){ return post("https://identitytoolkit.googleapis.com/v1/accounts:signUp","application/json",'{"returnSecureToken":true}').then(function(j){ return guardar(j.idToken,j.refreshToken,j.expiresIn); }); }
+  function token(){
+    if(tok && Date.now()<tokAte) return Promise.resolve(tok);
+    var rt=null; try{ rt=localStorage.getItem(LS); }catch(e){}
+    if(!rt) return novoLogin();   // reaproveita o mesmo login anônimo nas próximas visitas
+    return post("https://securetoken.googleapis.com/v1/token","application/x-www-form-urlencoded","grant_type=refresh_token&refresh_token="+encodeURIComponent(rt))
+      .then(function(j){ return guardar(j.id_token,j.refresh_token,j.expires_in); }).catch(novoLogin);
+  }
+  function ler(no,t){ return fetch(DB+no+".json?auth="+encodeURIComponent(t),{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status+" ao ler \""+no+"\""); return r.json(); }); }
+
+  // ---- regras (iguais às do DASCH-ESTOQUE) ----
+  var MESMA_PESSOA={"AGUINALDO":"JOSÉ AGUINALDO"};   // 'como está lançado':'como aparece no painel'
+  function nomeColab(s){ var n=up(s); return MESMA_PESSOA[n]||n; }
+  function lerLancamentos(mov){
+    var out=[];
+    Object.keys(mov||{}).forEach(function(m){ var o=mov[m]||{}; Object.keys(o).forEach(function(id){ var r=o[id]||{};
+      if(!r.cliente) return;
+      out.push({ data:String(r.data||"").slice(0,10), cliente:up(r.cliente), movimento:up(r.mov), colaborador:nomeColab(r.colab),
+        sku:+r.sku||0, unidades:+r.un||0, pallets:+r.pal||0, divergencia:r.div==="SIM",
+        pendente:r.stEnt==="AGUARDANDO RETIRADA", inicio:/^INICIO/.test(norm(r.nf)) }); }); });
+    return out;
+  }
+  function fechamento(cli,m){
+    var o=OCUP[m]||{}, v=null;
+    Object.keys(o).some(function(k){ var x=o[k]; if(x && up(x.cliente)===cli){ if(x.pallets!=null && x.pallets!=="") v=+x.pallets||0; return true; } return false; });
+    return v;
+  }
+  // Saldo por cliente no fim do dia: fechamento do mês anterior + lançamentos do mês;
+  // mês encerrado usa o fechamento gravado.
+  function saldoPorCliente(ate){
+    var hoje=isoDe(new Date()); if(!ate||ate>hoje) ate=hoje;
+    var m=ate.slice(0,7), fimMes=ate===ultimoDia(m)&&ate<hoje, primeiro=Object.keys(MOVS).sort()[0]||m, mv={}, nomes={}, out={};
+    TODOS.forEach(function(r){ nomes[r.cliente]=1; var k=r.data.slice(0,7);
+      if(r.data<=ate){ var c=mv[r.cliente]=mv[r.cliente]||{}; c[k]=(c[k]||0)+r.pallets; } });
+    Object.keys(OCUP).forEach(function(k){ Object.keys(OCUP[k]||{}).forEach(function(c){ var x=OCUP[k][c]; if(x&&x.cliente) nomes[up(x.cliente)]=1; }); });
+    Object.keys(nomes).forEach(function(c){
+      var f=fimMes?fechamento(c,m):null; if(f!=null){ out[c]=f; return; }
+      var s=0, k=m;
+      for(var i=0;i<26;i++){ s+=(mv[c]||{})[k]||0; k=mesMais(k,-1); var a=fechamento(c,k); if(a!=null){ s+=a; break; } if(k<primeiro) break; }
+      out[c]=Math.round(s*100)/100; });
+    return out;
+  }
+  function soma(rows,k){ return rows.reduce(function(s,r){ return s+r[k]; },0); }
+  function grupo(rows,kf,vf){ var m={}; rows.forEach(function(r){ var k=kf(r); if(k) m[k]=(m[k]||0)+(vf?vf(r):1); }); return m; }
+  function ordenar(o){ return Object.keys(o).map(function(k){ return [k,o[k]]; }).sort(function(a,b){ return b[1]-a[1]; }); }
+  function col(a,i){ return a.map(function(x){ return x[i]; }); }
+  function porCliente(r){ return r.cliente; }
+  function porColab(r){ return r.colaborador; }
+  function porMes(rows,vf){ var m=grupo(rows,function(r){ return r.data.slice(0,7); },vf), ks=Object.keys(m).sort();
+    return { labels:ks.map(function(k){ return MES[+k.slice(5)-1]+"/"+k.slice(2,4); }), vals:ks.map(function(k){ return m[k]; }) }; }
+
+  // ---- gráficos ----
+  function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id).getContext("2d"), window.portoexYoY?window.portoexYoY(cfg):cfg); }
+  function barras(id,labels,data,cor,deitado,txt){
+    var cat={ grid:{display:false}, border:{display:false}, ticks:{color:deitado?"#e8ecf5":"#a4adc4",autoSkip:false,font:{size:11.5,weight:deitado?"600":"400"}} };
+    var val={ display:false, beginAtZero:true, grace:deitado?0:"5%" };
+    mk(id,{ type:"bar", data:{ labels:labels, datasets:[{ label:"", data:data, backgroundColor:cor, borderRadius:5, maxBarThickness:deitado?26:64,
+        datalabels:{ color:cor, anchor:"end", align:"end", clip:false, font:{family:"'JetBrains Mono', monospace",weight:"700",size:11}, formatter:function(v){ return v==null?"":(txt||fmt)(v); } } }] },
+      options:{ indexAxis:deitado?"y":"x", animation:false, responsive:true, maintainAspectRatio:false, layout:{padding:deitado?{right:txt?104:72}:{top:24}},
+        scales:deitado?{x:val,y:cat}:{x:cat,y:val}, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:function(c){ return fmt(c.raw); }}} } } });
+  }
+  function kpis(box,lista){ $(box).innerHTML=lista.map(function(k){ return '<div class="kpi '+(k[3]||"")+'"><div class="kpi-label">'+k[0]+'</div><div class="kpi-value">'+esc(k[1])+'</div><div class="kpi-foot"><span>'+esc(k[2])+'</span></div></div>'; }).join(""); }
+
+  function renderGeral(rows,ate){
+    var op=ordenar(grupo(rows,porCliente)), top=op[0]||["—",0], saldo=saldoPorCliente(ate), hoje=isoDe(new Date());
+    var div=rows.filter(function(r){ return r.divergencia; }).length;
+    kpis("kpi-est-geral",[
+      ["Cliente top 1", top[0], fmt(top[1])+" operações", "accent"],
+      ["Pallets armazenados", fmt(Object.keys(saldo).reduce(function(s,c){ return s+saldo[c]; },0)), "saldo em "+(!ate||ate>hoje?hoje:ate).split("-").reverse().join("/"), ""],
+      ["Total de movimentações", fmt(rows.length), "lançamentos no período", "green"],
+      ["Total de divergências", fmt(div), pct(div,rows.length)+" das movimentações", "red"]]);
+    var pm=porMes(rows,function(r){ return Math.abs(r.pallets); }), om=porMes(rows);
+    barras("chartEstPalMes",pm.labels,pm.vals,AZUL,false);
+    barras("chartEstOpMes",om.labels,om.vals,LARANJA,false);
+    var pc=ordenar(saldo).slice(0,9).filter(function(x){ return x[1]>0; }), oc=op.slice(0,9);
+    barras("chartEstPalCli",col(pc,0),col(pc,1),AZUL,true);
+    barras("chartEstOpCli",col(oc,0),col(oc,1),LARANJA,true);
+  }
+
+  function renderColab(rows){
+    var dem=ordenar(grupo(rows,porColab)), top=dem[0]||["—",0];
+    kpis("kpi-est-colab",[
+      ["Top 1 colaborador", top[0], fmt(top[1])+" demandas realizadas", "accent"],
+      ["Total de SKU movimentados", fmt(soma(rows,"sku")), "no período", ""],
+      ["Total de unidades", fmt(soma(rows,"unidades")), "no período", "green"]]);
+    barras("chartEstDem",col(dem,0),col(dem,1),AZUL,true,function(v){ return fmt(v)+" ("+pct(v,rows.length)+")"; });
+    var uni=ordenar(grupo(rows,porColab,function(r){ return r.unidades; })).filter(function(x){ return x[1]>0; });
+    barras("chartEstUni",col(uni,0),col(uni,1),LARANJA,true);
+    var pend=rows.filter(function(r){ return r.pendente; }).length, fin=rows.length-pend;
+    mk("chartEstStatus",{ type:"doughnut", data:{ labels:["Finalizado: "+fmt(fin),"Pendente: "+fmt(pend)], datasets:[{ data:[fin,pend], backgroundColor:[AZUL,LARANJA], borderColor:CLARO?"#ffffff":"#141b2e", borderWidth:2 }] },
+      options:{ animation:false, responsive:true, maintainAspectRatio:false, cutout:"64%", plugins:{ datalabels:{display:false}, legend:{position:"bottom"}, tooltip:{callbacks:{label:function(c){ return " "+pct(c.raw,rows.length); }}} } } });
+    renderEmpresas(rows,dem);
+  }
+
+  // Uma barra por colaborador, dividida por empresa; a cor é fixa por empresa.
+  var COR_EMPRESA={"SEGER":"#1A3A6E","PROFILE":"#E8611A","WINEOCLOCK":"#2A8C82","YANKE":"#C9A227","WIN WIN":"#8E5BB5","HGS":"#D9473B","VPX":"#4C7DC9","BIKE CENTER":"#6B8E23","KAPOK":"#A23B72","ADVANCED":"#8A4B1F","ELIXIR":"#17A589","OBST TRADE":"#E59866","CICLO EVO":"#2E4053","TBM FIOS":"#1F8FB5","ENGEROCHA":"#7A6A00","ONE SECURITY":"#B03A6B","SRT (SHIPLOG)":"#3F7D4E","TOTAL CARE":"#6C4FA3","BFT":"#A8501A","CASA MEDITERRANEA":"#50708F"};
+  if(!CLARO){ COR_EMPRESA["SEGER"]="#4d9fff"; COR_EMPRESA["CICLO EVO"]="#6F88A3"; }   // tons escuros sumiriam no fundo escuro
+  var COR_EXTRA=["#1F618D","#7D3C98","#B5651D","#3E7C8A","#5B7F1E","#9C3D54"], MAX_EMPRESAS=6;
+  function corEmpresa(c){ if(c==="OUTROS") return "#8792A2"; if(COR_EMPRESA[c]) return COR_EMPRESA[c];
+    var h=0; for(var i=0;i<c.length;i++) h=(h*31+c.charCodeAt(i))%9973; return COR_EXTRA[h%COR_EXTRA.length]; }
+  function corTexto(hex){ var n=parseInt(hex.slice(1),16), l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255); return l>140?"#0b1526":"#fff"; }
+  function tipo(m){ m=norm(m); return m.indexOf("SEPAR")>-1?"Separação":m.indexOf("DEVOL")>-1?"Devolução":m.indexOf("ENTRADA")>-1?"Entrada":"Outro"; }
+  function linhas(o){ return ordenar(o).map(function(x){ return x[0]+": "+fmt(x[1]); }).join("\n"); }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function renderEmpresas(rows,dem){
+    var box=$("estEmp"), leg=$("estLeg"); box.textContent=""; leg.textContent=""; esconderDica();
+    if(!dem.length){ box.textContent="Nenhum lançamento no período."; return; }
+    var todas=col(ordenar(grupo(rows,porCliente)),0), princ=todas.length<=MAX_EMPRESAS+1?todas:todas.slice(0,MAX_EMPRESAS);
+    var ordem=princ.length<todas.length?princ.concat("OUTROS"):princ, max=dem[0][1];
+    dem.forEach(function(d){
+      var meus=rows.filter(function(r){ return r.colaborador===d[0]; }), linha=el("div","est-emp"), faixa=el("div","est-faixa");
+      linha.append(el("div","nome",d[0]),faixa,el("div","tot",fmt(d[1]))); box.append(linha);
+      var larg=faixa.clientWidth;
+      ordem.forEach(function(e){
+        var l=meus.filter(function(r){ return (princ.indexOf(r.cliente)>-1?r.cliente:"OUTROS")===e; }); if(!l.length) return;
+        var s=el("button","est-seg"), cor=corEmpresa(e), w=l.length/max*larg; s.type="button";
+        s.style.width=(l.length/max*100)+"%"; s.style.background=cor; s.style.color=corTexto(cor);
+        if(w>=fmt(l.length).length*9+4) s.append(el("b","",fmt(l.length)));
+        if(w>=e.length*8+10) s.append(el("span","",e));
+        var dica=d[0]+" · "+e+"\n"+fmt(l.length)+" operações ("+pct(l.length,d[1])+")\n"+linhas(grupo(l,function(r){ return tipo(r.movimento); }));
+        if(e==="OUTROS") dica+="\n\n"+linhas(grupo(l,porCliente));
+        s.setAttribute("aria-label",dica.replace(/\n+/g,", "));
+        s.onmousemove=function(ev){ mostrarDica(dica,ev.clientX,ev.clientY); };
+        s.onmouseleave=s.onblur=esconderDica;
+        s.onfocus=s.onclick=function(){ var q=s.getBoundingClientRect(); mostrarDica(dica,q.left+q.width/2,q.bottom-8); };
+        faixa.append(s); });
+    });
+    ordem.forEach(function(e){ var x=el("span"), i=el("i"); i.style.background=corEmpresa(e); x.append(i,e); leg.append(x); });
+  }
+  // (a .page tem animação com transform; a dica vai para o body para o position:fixed valer para a janela)
+  document.body.appendChild($("estDica"));
+  function mostrarDica(t,x,y){ var d=$("estDica"); d.textContent=t; d.style.display="block";
+    d.style.left=Math.max(8,Math.min(x+12,innerWidth-d.offsetWidth-8))+"px";
+    d.style.top=(y+16+d.offsetHeight>innerHeight?Math.max(8,y-d.offsetHeight-12):y+16)+"px"; }
+  function esconderDica(){ $("estDica").style.display="none"; }
+
+  // ---- tela ----
+  function ativa(){ var s=document.querySelector('.page[data-page="estoque"]'); return !!s && s.classList.contains("active"); }
+  function datasPadrao(){ var d=RAW.map(function(r){ return r.data; }).filter(Boolean).sort();
+    if(d.length){ if(!mexeu.estDe) $("estDe").value=d[0]; if(!mexeu.estAte) $("estAte").value=d[d.length-1]; } }
+  function render(){
+    if(!loaded || !ativa()) return;
+    var a=$("estDe").value, b=$("estAte").value;
+    var rows=RAW.filter(function(r){ return (!a||r.data>=a)&&(!b||r.data<=b); });
+    $("estNota").textContent=fmt(rows.length)+" lançamentos no filtro · atualizado às "+hora;
+    if(tela==="geral") renderGeral(rows,b); else renderColab(rows);
+  }
+  function loadAll(){
+    if(loading) return; loading=true;
+    if(!loaded) setStatus("Carregando dados do app ESTOQUE…");
+    token().then(function(t){ return Promise.all([ler("mov",t),ler("ocupacao",t)]); }).then(function(r){
+      MOVS=r[0]||{}; OCUP=r[1]||{}; TODOS=lerLancamentos(MOVS);
+      RAW=TODOS.filter(function(x){ return !x.inicio; });   // linhas "INICIO" são só saldo inicial
+      hora=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+      loaded=true; setStatus(""); datasPadrao(); render();
+    }).catch(function(e){ console.error("[Estoque]",e); tok=null;
+      setStatus((loaded?"Não foi possível atualizar; mostrando os dados das "+hora+". ":"Não foi possível carregar os dados do app ESTOQUE. ")+(e.message||e),true);
+    }).then(function(){ loading=false; });
+  }
+  document.querySelectorAll("[data-est]").forEach(function(b){ b.addEventListener("click",function(){
+    tela=b.getAttribute("data-est");
+    document.querySelectorAll("[data-est]").forEach(function(x){ x.classList.toggle("active",x===b); });
+    $("est-geral").style.display=tela==="geral"?"":"none"; $("est-colab").style.display=tela==="colab"?"":"none";
+    esconderDica(); render(); }); });
+  ["estDe","estAte"].forEach(function(i){ $(i).addEventListener("change",function(){ mexeu[i]=true; render(); }); });
+  $("estTudo").addEventListener("click",function(){ mexeu={}; datasPadrao(); render(); });
+  function aoEntrar(){ if(!ativa()){ esconderDica(); return; } if(!loaded) loadAll(); else render(); }
+  document.querySelectorAll(".nav-btn").forEach(function(b){ b.addEventListener("click",function(){ setTimeout(aoEntrar,60); }); });
+  document.addEventListener("keydown",function(e){ if((e.key==="ArrowRight"||e.key==="ArrowLeft") && document.body.classList.contains("presentation")) setTimeout(aoEntrar,60); });
+  window.addEventListener("scroll",esconderDica,{passive:true});
+  var rz=0; window.addEventListener("resize",function(){ clearTimeout(rz); rz=setTimeout(render,200); });
+  document.getElementById("refreshBtn").addEventListener("click",function(){ if(loaded) loadAll(); });
+  setInterval(function(){ if(loaded) loadAll(); }, REFRESH_MS);
+})();
+</script>
+
+<script>
+/* ============ 24 · APRESENTAÇÕES DO P.E. 2026 ============
    link   = abre a apresentação (Google Slides) em nova aba
    online = mês apresentado direto no painel: mostra o aviso
    vazio  = ainda sem apresentação */
