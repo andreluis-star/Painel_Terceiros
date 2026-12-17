@@ -908,7 +908,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     <div class="page-head" style="margin-top:26px;border-top:1px solid var(--line);padding-top:22px">
       <div class="eyebrow">Cargas SPOT</div>
       <h2>SPOT × passa pela Portoex</h2>
-      <p>Nota que está em um processo de coleta do ETIQUETAS-MATTEL passa pela Portoex. Nota com carga ou minuta própria, fora dos processos, é SPOT. Redes que sempre são processadas (Ri Happy, PBKids, T-lojas, Magalu, Baba) e aparecem fora de processo ficam em "a conferir".</p>
+      <p>Nota que está em um processo de coleta do ETIQUETAS-MATTEL passa pela Portoex. Carga ou minuta fora dos processos, com um só destino, é SPOT. Ficam em "a conferir" as de vários destinos e as redes que passam pela base (Ri Happy, PBKids, T-lojas, Magalu, Baba).</p>
     </div>
     <div class="kpi-grid" id="kpi-spot"></div>
     <div class="row cols-2">
@@ -3777,12 +3777,18 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     if(r.proc||PROC_CODIGOS.indexOf(r.carga)>=0) return "base";
     if(r.sit.indexOf("CANCELAD")===0) return "conf";
     if(REDES_BASE.test(clean(r.cli))) return "conf";
+    if(r.variosDestinos) return "conf";      // SPOT vai direto: uma carga, um destino
     return (r.carga||r.coleta||r.minuta)?"spot":"conf";
   }
   function motivoConf(r){
     if(r.sit.indexOf("CANCELAD")===0) return "Carga cancelada";
     if(REDES_BASE.test(clean(r.cli))) return "Rede que passa pela base, sem processo";
+    if(r.variosDestinos) return "Carga com mais de um destino, sem processo";
     return "Sem carga nem minuta";
+  }
+  function sinalSpot(r){
+    if(r.proc) return "Chamada de spot no grupo";
+    return r.coleta?"Coleta e minuta próprias":(r.carga?"Carga fora dos processos":"Minuta fora dos processos");
   }
 
   // Base = ETIQUETAS-MATTEL (processos + minutas + XML). A planilha só completa
@@ -3854,7 +3860,10 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     function grupo(){ return {notas:0,cargas:{},dest:{},cli:{},volumes:0,peso:0,valor:0,comValor:0,mes:{}}; }
     var tipo={base:grupo(),spot:grupo(),conf:grupo()};
     function chave(r){ return r.tipo==="base"?(r.proc||r.carga):(r.proc||r.carga||(r.coleta?"Coleta "+r.coleta:"")||(r.minuta?"Minuta "+r.minuta:"")); }
-    function cargaSpot(r){ var k=chave(r); return spotCargas[k]||(spotCargas[k]={k:k,data:"",cli:{},dst:{},notas:0,vol:0,valor:0,sit:""}); }
+    function cargaSpot(r){ var k=chave(r); return spotCargas[k]||(spotCargas[k]={k:k,data:"",cli:{},dst:{},notas:0,vol:0,valor:0,sit:"",sinal:sinalSpot(r)}); }
+    var destCarga={};
+    Object.keys(U).forEach(function(nf){ var r=U[nf], c=r.carga||r.coleta; if(!r.proc&&c&&r.dst) (destCarga[c]=destCarga[c]||{})[r.dst]=1; });
+    Object.keys(U).forEach(function(nf){ var r=U[nf], d=destCarga[r.carga||r.coleta]; r.variosDestinos=!r.proc&&!!d&&Object.keys(d).length>1; });
     Object.keys(U).forEach(function(nf){
       var r=U[nf], e=mes(r.mes); total++;
       e.notas++; e.valor+=r.valor; e.peso+=r.peso; e.volumes+=r.vol;
@@ -3963,10 +3972,10 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     var ts=$("#tableSpot"), bt=$("#spotMais"), LS=25;
     function listaSpot(){
       var um=function(o){ var x=Object.keys(o); return x.length?esc(x[0])+(x.length>1?" +"+(x.length-1):""):"—"; };
-      ts.innerHTML="<thead><tr><th"+L+">Data</th><th"+L+">Carga</th><th"+L+">Cliente</th><th"+L+">Destino</th><th>Notas</th><th>Volumes</th><th>Valor NF-e</th><th"+L+">Situação</th></tr></thead><tbody>"+
+      ts.innerHTML="<thead><tr><th"+L+">Data</th><th"+L+">Carga</th><th"+L+">Cliente</th><th"+L+">Destino</th><th>Notas</th><th>Volumes</th><th>Valor NF-e</th><th"+L+">Situação</th><th"+L+">Sinal</th></tr></thead><tbody>"+
         a.spots.slice(0,spotTodas?a.spots.length:LS).map(function(x){
           var st=x.sit?x.sit.charAt(0)+x.sit.slice(1).toLowerCase():"—";
-          return "<tr><td"+L+">"+dataBR(x.data)+"</td><td"+L+">"+esc(x.k)+"</td><td"+L+">"+um(x.cli)+"</td><td"+L+">"+um(x.dst)+"</td><td>"+x.notas+"</td><td>"+(x.vol?fmtInt(Math.round(x.vol)):"—")+"</td><td>"+(x.valor?fmtBRL(x.valor):"—")+"</td><td"+L+">"+esc(st)+"</td></tr>";
+          return "<tr><td"+L+">"+dataBR(x.data)+"</td><td"+L+">"+esc(x.k)+"</td><td"+L+">"+um(x.cli)+"</td><td"+L+">"+um(x.dst)+"</td><td>"+x.notas+"</td><td>"+(x.vol?fmtInt(Math.round(x.vol)):"—")+"</td><td>"+(x.valor?fmtBRL(x.valor):"—")+"</td><td"+L+">"+esc(st)+"</td><td"+L+">"+x.sinal+"</td></tr>";
         }).join("")+"</tbody>";
       if(bt){ bt.style.display=a.spots.length>LS?"":"none"; bt.textContent=spotTodas?"Ver só as "+LS+" últimas":"Ver todas ("+a.spots.length+")"; }
     }
