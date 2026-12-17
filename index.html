@@ -878,7 +878,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     <div class="kpi-grid" id="kpi-mattel"></div>
     <div class="row cols-2">
       <div class="card">
-        <div class="card-head"><div><h3>Passa pela Portoex × SPOT</h3><div class="sub">SPOT = coletada na Mattel e enviada direto, sem processamento na base</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">TIPO DE CARGA</span></div>
+        <div class="card-head"><div><h3>Passa pela Portoex × SPOT</h3><div class="sub">SPOT = coleta dedicada, fora do processamento normal da base</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">TIPO DE CARGA</span></div>
         <div id="mtl-cruz"></div>
       </div>
       <div class="card">
@@ -908,7 +908,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     <div class="page-head" style="margin-top:26px;border-top:1px solid var(--line);padding-top:22px">
       <div class="eyebrow">Cargas SPOT</div>
       <h2>SPOT × passa pela Portoex</h2>
-      <p>Nota que está em um processo de coleta do ETIQUETAS-MATTEL passa pela Portoex. Carga ou minuta fora dos processos, com um só destino, é SPOT. Ficam em "a conferir" as de vários destinos e as redes que passam pela base (Ri Happy, PBKids, T-lojas, Magalu, Baba).</p>
+      <p>Passa pela Portoex: nota em processo de coleta (no ETIQUETAS-MATTEL ou nas pastas de XML). SPOT: carga anunciada como "Coleta Spot" no grupo, ou carga/minuta de um só destino, fora dos processos e sem XML separado para etiquetar. O resto fica em "a conferir".</p>
     </div>
     <div class="kpi-grid" id="kpi-spot"></div>
     <div class="row cols-2">
@@ -917,7 +917,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
         <div class="chart-wrap"><canvas id="chartSpotMes"></canvas></div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h3>Clientes SPOT</h3><div class="sub">8 maiores por volumes enviados direto</div></div><span class="card-tag">SPOT</span></div>
+        <div class="card-head"><div><h3>Clientes SPOT</h3><div class="sub">8 maiores por volumes</div></div><span class="card-tag">SPOT</span></div>
         <div class="chart-wrap"><canvas id="chartSpotCli"></canvas></div>
       </div>
     </div>
@@ -3765,16 +3765,30 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   }
 
   // ===== SPOT × PASSA PELA PORTOEX =====
-  // Exceções que os dados não mostram (conversa do grupo Expedição Mattel):
-  // processos lançados no sistema que o grupo chamou de "spot"…
-  var SPOT_CODIGOS=["202610TRAKIEM","202610PRTEXTX","202610PRTEXUC","202610PRTEXUD"];
-  // …e processos da base que ainda não têm a lista de notas lançada no sistema.
-  var PROC_CODIGOS=["202603PORTXJG","202603PORTXJH","202603PORTXJI","202603PORTXJJ","202603PORTXJO","202607PRTEXPN","202607PRTEXPO","202607PRTEXPP"];
+  // O conteúdo do XML não distingue os casos (mesmos campos, transportadora e tipo de frete).
+  // O que distingue: anúncio no grupo, processo de coleta e ter XML separado para etiquetar.
+  // Anunciadas no grupo Expedição Mattel como "Coleta Spot Mattel":
+  var SPOT_CODIGOS=["202609PRTEXSG","202609PRTEXST","202609PRTEXSW","202609PRTEXSX","202609PRTEXSY","202609OTIMIZR","202610TRAKIEM","202610PRTEXTX","202610PRTEXUC","202610PRTEXUD"];
+  // Cargas fora do sistema, mas citadas como processo no grupo ou com XML nas pastas de processos:
+  var PROC_CODIGOS=["202602PORTXIE","202602PORTXIG","202602PORTXIH","202602PORTXIT","202603PACIFBB","202603PORTXJG","202603PORTXJH","202603PORTXJI","202603PORTXJJ","202603PORTXJO","202603PORTXJT","202603PORTXJV","202603PORTXJW","202603PORTXJX","202603PORTXJY","202603PORTXJZ","202603PORTXKA","202604PRTEXLK","202607PRTEXPN","202607PRTEXPO","202607PRTEXPP"];
+  // Notas cujo XML está na pasta de um processo, mas que não foram lançadas nele no sistema
+  // (valem só enquanto a nota não estiver em um processo do ETIQUETAS-MATTEL):
+  var PASTA_PROC={
+    "202608OTIMIWS":["2026-09-15",41126], "202609OTIMIXE":["2026-09-15",41349,41351], "202609OTIMIXJ":["2026-09-15",41502], "202609OTIMIXP":["2026-09-15",41591],
+    "202609PRTEXTB":["2026-09-25",42135,42140,42142,42143,42147,42151], "202610PRTEXTE":["2026-10-05",42322,42324], "202610PRTEXUB":["2026-10-21",42680],
+    "202611PRTEXUX":["2026-11-24",44423], "202611PRTEXUY":["2026-11-24",44300,44301],
+    "202611PRTEXUZ":["2026-11-20",44225,44226,44227,44316,44317,44318,44319,44336,44337,44381,44382,44383,44384,44400,44405,44406],
+    "202611PRTEXVA":["2026-11-20",44267,44268,44269,44340,44341,44391,44392,44398,44399,44411,44412],
+    "202611PRTEXVB":["2026-11-20",44191,44330,44331,44409,44410]
+  };
+  // XML avulso baixado, sem processo nem anúncio de spot
+  var CONF_CODIGOS=["202602PORTXIF","202604PRTEXLE","202604PRTEXLF"];
   // Redes que sempre passam pela base: fora de processo, é falta de lançamento e não SPOT.
   var REDES_BASE=/RI HAPPY|PBKIDS|^T\d\d\b.*COM|MAGAZINE LUIZA|\bBABA\b|YUMI|^MATTEL/;
   function classificar(r){
     if(SPOT_CODIGOS.indexOf(r.proc)>=0) return "spot";
     if(r.proc||PROC_CODIGOS.indexOf(r.carga)>=0) return "base";
+    if(r.temXml||CONF_CODIGOS.indexOf(r.carga)>=0) return "conf";   // XML separado para etiquetar: não é SPOT direto
     if(r.sit.indexOf("CANCELAD")===0) return "conf";
     if(REDES_BASE.test(clean(r.cli))) return "conf";
     if(r.variosDestinos) return "conf";      // SPOT vai direto: uma carga, um destino
@@ -3783,11 +3797,12 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   function motivoConf(r){
     if(r.sit.indexOf("CANCELAD")===0) return "Carga cancelada";
     if(REDES_BASE.test(clean(r.cli))) return "Rede que passa pela base, sem processo";
+    if(r.temXml||CONF_CODIGOS.indexOf(r.carga)>=0) return "Tem XML separado, mas sem processo";
     if(r.variosDestinos) return "Carga com mais de um destino, sem processo";
     return "Sem carga nem minuta";
   }
   function sinalSpot(r){
-    if(r.proc) return "Chamada de spot no grupo";
+    if(r.proc) return "Anunciada como spot no grupo";
     return r.coleta?"Coleta e minuta próprias":(r.carga?"Carga fora dos processos":"Minuta fora dos processos");
   }
 
@@ -3826,6 +3841,11 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       var m=meta[nf0]; if(m&&m.cidade) r.dst=cidadeFmt(m.cidade+(m.uf?"-"+m.uf:""));
       if(m&&m.dest&&!r.cli) r.cli=norm(m.dest);
       r.minuta=norm((xml.minutas||{})[nf0]);
+    });
+
+    Object.keys(PASTA_PROC).forEach(function(c){
+      var l=PASTA_PROC[c], d=l[0];
+      l.slice(1).forEach(function(nf){ var r=U[nf]; if(!r||r.proc) return; r.proc=c; if(!r.mes) r.mes=d.slice(0,7); if(!r.data) r.data=d; });
     });
 
     var porMes={};
@@ -3932,7 +3952,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
         '<b style="font-size:20px">'+fmtInt(g.notas)+'</b><span style="width:44px;text-align:right;color:var(--ink-muted)">'+pct(g)+'%</span></div>'; };
       cruz.innerHTML='<div style="height:16px;background:var(--bg);border-radius:8px;overflow:hidden;display:flex;margin:10px 0 14px">'+faixa(COR.base,B)+faixa(COR.spot,S)+faixa(COR.conf,C)+'</div>'+
         item(COR.base,"Passa pela Portoex",B,fmtInt(nC(B))+" processos")+
-        item(COR.spot,"SPOT",S,fmtInt(nC(S))+" cargas enviadas direto")+
+        item(COR.spot,"SPOT",S,fmtInt(nC(S))+" cargas")+
         item(COR.conf,"A conferir",C,"fora de processo, sem sinal claro de SPOT");
     }
 
