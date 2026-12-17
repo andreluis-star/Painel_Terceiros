@@ -3889,7 +3889,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     mk("chartMtlExp",{ type:"bar",
       data:{ labels:ocK.map(function(s){ s=s.charAt(0)+s.slice(1).toLowerCase(); return s.length>34?s.slice(0,33)+"…":s; }),
         datasets:[{ label:"Minutas", data:ocK.map(function(s){return a.ocorr[s];}),
-          backgroundColor:ocK.map(function(s){ return /^ENTREGA REALIZADA/.test(s)?"#3ddc97":"#4d9fff"; }), borderRadius:5 }] },
+          backgroundColor:ocK.map(function(s){ return /^ENTREGA REALIZADA NORMAL/.test(s)?"#3ddc97":/^ENTREGA REALIZADA/.test(s)?"#ffd23f":"#4d9fff"; }), borderRadius:5 }] },
       options:{ responsive:true, maintainAspectRatio:false, indexAxis:"y", layout:{padding:{right:28}}, plugins:dl(function(v){return v;}), scales:exY } });
 
     var mv=mm.filter(function(x){return x.k&&x.comValor;});
