@@ -867,28 +867,28 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     <div class="insight" id="insight-ocorr_exp"></div>
   </section>
 
-  <!-- 18 · MATTEL (planilha NOTAS MATTEL 2026 × sistema ETIQUETAS-MATTEL) -->
+  <!-- 18 · MATTEL (sistema ETIQUETAS-MATTEL; a planilha NOTAS MATTEL 2026 só completa o histórico) -->
   <section class="page" data-page="mattel">
     <div class="page-head">
       <div class="eyebrow">18 · Mattel</div>
       <h2>Expedição &amp; coleta Mattel</h2>
-      <p>Cruzamento entre a planilha <strong>NOTAS MATTEL 2026</strong> e o sistema <strong>ETIQUETAS-MATTEL</strong> (coleta/expedição e minutas), conectados pelo número da Nota Fiscal. Dados carregados ao vivo das duas fontes.</p>
+      <p>Dados ao vivo do sistema <strong>ETIQUETAS-MATTEL</strong> (processos de coleta, minutas e XML das notas). A planilha <strong>NOTAS MATTEL 2026</strong> só completa valor, peso, volumes e destino das notas antigas.</p>
     </div>
     <div id="mtl-status" class="insight" style="display:none"></div>
     <div class="kpi-grid" id="kpi-mattel"></div>
     <div class="row cols-2">
       <div class="card">
-        <div class="card-head"><div><h3>Notas sem processo registrado</h3><div class="sub">Notas da planilha que ainda não aparecem no ETIQUETAS-MATTEL</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">CRUZAMENTO</span></div>
+        <div class="card-head"><div><h3>Notas sem processo registrado</h3><div class="sub">Notas em XML, minuta ou planilha que não estão em nenhum processo de coleta</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">CRUZAMENTO</span></div>
         <div id="mtl-cruz"></div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h3>Coleta &amp; expedição</h3><div class="sub">Status por NF nos processos do sistema</div></div><span class="card-tag">SISTEMA</span></div>
+        <div class="card-head"><div><h3>Situação das minutas</h3><div class="sub">Última ocorrência de cada minuta no sistema</div></div><span class="card-tag">MINUTAS</span></div>
         <div class="chart-wrap"><canvas id="chartMtlExp"></canvas></div>
       </div>
     </div>
     <div class="row cols-2">
       <div class="card">
-        <div class="card-head"><div><h3>Valor NF-e por situação da carga</h3><div class="sub">Distribuição financeira do acumulado 2026</div></div><span class="card-tag">FINANCEIRO</span></div>
+        <div class="card-head"><div><h3>Valor NF-e por mês</h3><div class="sub">Só notas com valor informado (planilha ou minuta)</div></div><span class="card-tag">FINANCEIRO</span></div>
         <div class="chart-wrap"><canvas id="chartMtlSit"></canvas></div>
       </div>
       <div class="card">
@@ -897,11 +897,11 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       </div>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="card-head"><div><h3>Volumes e quantidades por mês</h3><div class="sub">Notas (barras) e volumes (linha) por mês de emissão da NF-e — 2026</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">MENSAL</span></div>
+      <div class="card-head"><div><h3>Notas e peças por mês</h3><div class="sub">Notas (barras) e peças do XML (linha) por mês de coleta</div></div><span class="card-tag" style="border-color:#E4002B;color:#ff6b7f">MENSAL</span></div>
       <div class="chart-wrap tall"><canvas id="chartMtlMensal"></canvas></div>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="card-head"><div><h3>Consolidado mensal</h3><div class="sub">Totais gerais por mês de emissão</div></div><span class="card-tag">DADOS BRUTOS</span></div>
+      <div class="card-head"><div><h3>Consolidado mensal</h3><div class="sub">Mês da coleta; sem processo, vale a data da minuta ou da emissão. "—" = sem informação no mês. As colunas "c/ XML" e "c/ valor" mostram quantas notas sustentam cada total</div></div><span class="card-tag">DADOS BRUTOS</span></div>
       <div class="table-wrap"><table class="data" id="tableMtlMensal"></table></div>
     </div>
     <!-- ===== DASHBOARD OPERACIONAL (importado do ETIQUETAS-MATTEL, só leitura) ===== -->
@@ -911,6 +911,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       <p>Fotografia atual (visão geral, todos os processos) — processos, notas, minutas, volumes e status, direto do sistema ETIQUETAS-MATTEL.</p>
     </div>
     <div class="kpi-grid" id="kpi-dashop"></div>
+    <div class="insight warn" id="dashop-nota" style="display:none;margin-bottom:14px"></div>
     <div class="row cols-2">
       <div class="card">
         <div class="card-head"><div><h3>Distribuição por status (notas)</h3><div class="sub">Situação de cada NF nos processos</div></div><span class="card-tag">STATUS</span></div>
@@ -930,7 +931,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       <div class="table-wrap"><table class="data" id="tableDashData"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="card-head"><div><h3>Notas fiscais pendentes de processo</h3><div class="sub">Lista de ação — notas sem coleta/expedição registrada no sistema</div></div><span class="card-tag">DADOS BRUTOS</span></div>
+      <div class="card-head"><div><h3>Notas fiscais pendentes de processo</h3><div class="sub">Lista de ação — notas fora de qualquer processo de coleta, das mais recentes para as mais antigas</div></div><span class="card-tag">DADOS BRUTOS</span></div>
       <div class="table-wrap"><table class="data" id="tableMtlPend"></table></div>
     </div>
     <div class="insight" id="insight-mattel"></div>
@@ -3706,126 +3707,130 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   }
   function asArr(x){ return Array.isArray(x)?x:(x&&typeof x==="object"?Object.keys(x).map(function(k){return x[k];}):[]); }
 
-  // Status reais por NF no ETIQUETAS-MATTEL (proc.statusNfs[nf]):
-  //   NAO_COLETADA, NAO_PROCESSADA, SEPARANDO, AGUARDANDO_EXP, EXPEDIDA
-  var STATUS_KEYS = ["NAO_COLETADA","NAO_PROCESSADA","SEPARANDO","AGUARDANDO_EXP","EXPEDIDA"];
+  // Mesma regra do ETIQUETAS-MATTEL: só a ocorrência 1 é entrega; "entrega parcial" não conta.
   function ocorrenciaEntregaOK(oc){
     var t=String(oc||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
-    return /^1\s*[-–]\s*ENTREGA REALIZADA NORMALMENTE$/.test(t) || t.indexOf("ENTREGA REALIZADA")>=0;
+    return /^1\s*[-–]\s*ENTREGA REALIZADA NORMALMENTE$/.test(t);
   }
 
-  function analyze(notas, processos, minutas){
-    var sit={}, valorTotal=0, rota={};
-    notas.forEach(function(n){
-      var s=up(col(n,"Situação da Carga","Situacao da Carga"))||"SEM STATUS";
-      sit[s]=(sit[s]||0)+1;
-      valorTotal+=parseNum(col(n,"Valor NF-e","Valor NFe"));
-      var dst=norm(col(n,"Destino"))||norm(col(n,"Rota da Carga"))||norm(col(n,"Rota"))||"—";
-      if(dst!=="—") rota[dst]=(rota[dst]||0)+1;
-    });
+  // Data -> "AAAA-MM" (aceita DD/MM/AAAA e AAAA-MM-DD, com ou sem hora)
+  function mesKey(v){
+    var s=norm(v), m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if(m&&+m[2]>=1&&+m[2]<=12) return m[3]+"-"+m[2].padStart(2,"0");
+    m=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-]\d{1,2}/);
+    return (m&&+m[2]>=1&&+m[2]<=12)?m[1]+"-"+m[2].padStart(2,"0"):"";
+  }
+  var MES_LBL=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  // "jan/26": formato que o comparativo ano × ano (portoexYoY) reconhece
+  function mesLabel(k){ var p=k.split("-"); return MES_LBL[+p[1]-1]+"/"+p[0].slice(2); }
+  function cidadeFmt(s){ return clean(s).replace(/\s*[-\/]\s*([A-Z]{2})$/,"-$1"); }
+  // O último "nf" de cada minuta costuma ser o número do próprio CT-e: não é nota.
+  function nfsDaMinuta(m){
+    var cte=norm(m.cte).split("-")[0];
+    return extractNFs(m).map(nfKey).filter(function(n){ return n && n!==cte; });
+  }
 
-    // processos e minutas são OBJETOS {chave:{...}} no Firebase deste sistema
+  // Base = ETIQUETAS-MATTEL (processos + minutas + XML). A planilha só completa
+  // valor/peso/volumes/destino das notas antigas, que o sistema não guarda.
+  function analyze(notas, processos, minutas, xml){
     var procArr=asArr(processos), minArr=asArr(minutas);
-    var comProcSet={};
-    var statusCount={NAO_COLETADA:0,NAO_PROCESSADA:0,SEPARANDO:0,AGUARDANDO_EXP:0,EXPEDIDA:0};
+    var xi=indexarXML(xml), meta=(xml&&xml.meta)||{};
+    var U={};   // NF -> registro
+    function reg(nf){ return U[nf]||(U[nf]={nf:nf,proc:false,mes:"",dst:"",valor:0,peso:0,vol:0,temValor:false,pecas:0,temXml:false,origem:[]}); }
 
+    var ultima="", procMes={};
     procArr.forEach(function(p){
-      var nfs=extractNFs(p);
-      var stMap=(p.statusNfs&&typeof p.statusNfs==="object")?p.statusNfs:null;
-      nfs.forEach(function(nf){
-        var k=nfKey(nf); if(k) comProcSet[k]=1;
-        // status por NF: usa o mapa statusNfs; default NAO_COLETADA
-        var raw = stMap ? up(stMap[nf]||stMap[String(nf)]||"") : "";
-        var key = STATUS_KEYS.indexOf(raw)>=0 ? raw : "NAO_COLETADA";
-        statusCount[key]++;
-      });
+      var ok=p.ano&&p.mes&&p.dia, k=ok?p.ano+"-"+String(p.mes).padStart(2,"0"):"";
+      if(k) procMes[k]=(procMes[k]||0)+1;
+      if(ok){ var d=k+"-"+String(p.dia).padStart(2,"0"); if(d>ultima) ultima=d; }
+      extractNFs(p).forEach(function(nf){ nf=nfKey(nf); if(!nf) return; var r=reg(nf); r.proc=true; if(!r.mes) r.mes=k; });
     });
-    // minutas também confirmam que a NF passou pelo sistema
-    minArr.forEach(function(m){ extractNFs(m).forEach(function(nf){ var k=nfKey(nf); if(k) comProcSet[k]=1; }); });
 
-    var expedida=statusCount.EXPEDIDA;
-    var aguardando=statusCount.AGUARDANDO_EXP;
-    // "em processamento" = tudo que já entrou mas ainda não expediu
-    var emProcesso=statusCount.NAO_COLETADA+statusCount.NAO_PROCESSADA+statusCount.SEPARANDO+statusCount.AGUARDANDO_EXP;
-
-    var semProcesso=[];
+    var naPlanilha={};
     notas.forEach(function(n){
-      var nf=col(n,"Nota Fiscal","Numero Pedido NFe","Número Pedido NFe");
-      var k=nfKey(nf); if(!k) return;
-      if(!comProcSet[k]) semProcesso.push({ nf:norm(nf), dst:norm(col(n,"Destino"))||"—", sit:up(col(n,"Situação da Carga","Situacao da Carga")) });
+      var nf=nfKey(col(n,"Nota Fiscal")); if(!nf) return;
+      var r=reg(nf);
+      if(!naPlanilha[nf]){ naPlanilha[nf]=1; r.origem.push("Planilha"); }
+      r.valor+=parseNum(col(n,"Valor NF-e","Valor NFe")); r.peso+=parseNum(col(n,"Peso"));
+      r.vol+=parseNum(col(n,"Quantidade Volumes"))||parseNum(col(n,"Vol.","Vol"));
+      r.temValor=true;
+      if(!r.mes) r.mes=mesKey(col(n,"Data Emissão NF-e","Data Emissao NF-e"));
+      if(!r.dst) r.dst=cidadeFmt(col(n,"Destino"));
     });
-    var totalNotas=notas.length, comProc=totalNotas-semProcesso.length;
 
-    // entregas via minutas (campo ocorrencia)
-    var entOK=0, entPend=0;
+    Object.keys(xi.qtdPorNf).forEach(function(nf0){
+      var r=reg(nfKey(nf0)); r.temXml=true; r.pecas=xi.qtdPorNf[nf0]; r.origem.push("XML");
+      var m=meta[nf0]; if(m&&m.cidade) r.dst=cidadeFmt(m.cidade+(m.uf?"-"+m.uf:""));
+    });
+
+    var porMes={};
+    function mes(k){ return porMes[k]||(porMes[k]={k:k,processos:procMes[k]||0,notas:0,minutas:0,comXml:0,pecas:0,comValor:0,volumes:0,peso:0,valor:0}); }
+    Object.keys(procMes).forEach(mes);
+    var ocorr={}, entOK=0;
     minArr.forEach(function(m){
-      if(ocorrenciaEntregaOK(m.ocorrencia||m.status||m.situacao)) entOK++; else entPend++;
+      var oc=norm(m.ocorrencia).replace(/^\d+\s*[-–]\s*/,"")||"SEM OCORRÊNCIA";
+      ocorr[oc]=(ocorr[oc]||0)+1;
+      if(ocorrenciaEntregaOK(m.ocorrencia)) entOK++;
+      var k=mesKey(m.dataColeta)||mesKey(m.dataEmissao), e=mes(k);
+      e.minutas++;
+      if(clean(m.remetente).indexOf("MATTEL")<0) return;   // devoluções/terceiros: só contam como minuta
+      var nfs=nfsDaMinuta(m); if(!nfs.length) return;
+      nfs.forEach(function(nf){
+        var r=reg(nf); if(r.origem.indexOf("Minuta")<0) r.origem.push("Minuta");
+        if(!r.mes) r.mes=k;
+        if(!r.dst) r.dst=cidadeFmt(m.cidadeDestino);
+      });
+      // valor/peso/volumes vêm por minuta; ignora se a planilha já trouxe essas notas
+      if(nfs.some(function(nf){return naPlanilha[nf];})) return;
+      var v=parseNum(m.valor); if(!v) return;
+      e.valor+=v; e.peso+=parseNum(m.peso); e.volumes+=parseNum(m.volumes);
+      nfs.forEach(function(nf){ var r=reg(nf); if(!r.temValor){ r.temValor=true; } });
     });
 
-    // ---- Agregação MENSAL por Data Emissão NF-e (notas + volumes) ----
-    // volumes: usa "Quantidade Volumes"; se vazio, cai para "Vol."
-    var MES_LBL=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-    function mesDe(v){
-      var s=norm(v); if(!s) return -1;
-      // aceita DD/MM/AAAA, D/M/AAAA, AAAA-MM-DD
-      var m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if(m){ var mm=parseInt(m[2],10); return (mm>=1&&mm<=12)?mm-1:-1; }
-      var iso=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if(iso){ var mi=parseInt(iso[2],10); return (mi>=1&&mi<=12)?mi-1:-1; }
-      return -1;
-    }
-    var mensal=[]; for(var mi=0;mi<12;mi++) mensal.push({mes:MES_LBL[mi],notas:0,volumes:0,peso:0,valor:0});
-    var mensalSemData=0;
-    notas.forEach(function(n){
-      var idx=mesDe(col(n,"Data Emissão NF-e","Data Emissao NF-e","Data Emissão NFe","Data Emissao NFe"));
-      if(idx<0){ mensalSemData++; return; }
-      var vol=parseNum(col(n,"Quantidade Volumes")); if(!vol) vol=parseNum(col(n,"Vol.","Vol"));
-      mensal[idx].notas+=1;
-      mensal[idx].volumes+=vol;
-      mensal[idx].peso+=parseNum(col(n,"Peso"));
-      mensal[idx].valor+=parseNum(col(n,"Valor NF-e","Valor NFe"));
+    var rota={}, semProcesso=[], total=0;
+    Object.keys(U).forEach(function(nf){
+      var r=U[nf], e=mes(r.mes); total++;
+      e.notas++; e.valor+=r.valor; e.peso+=r.peso; e.volumes+=r.vol;
+      if(r.temValor) e.comValor++;
+      if(r.temXml){ e.comXml++; e.pecas+=r.pecas; }
+      if(r.dst) rota[r.dst]=(rota[r.dst]||0)+1;
+      if(!r.proc) semProcesso.push(r);
     });
-    // mantém só meses com movimento (evita meses zerados no fim do ano)
-    var mensalAtivo=mensal.filter(function(x){return x.notas>0||x.volumes>0;});
-
+    semProcesso.sort(function(a,b){ return (parseInt(b.nf,10)||0)-(parseInt(a.nf,10)||0); });
+    var mensal=Object.keys(porMes).sort(function(a,b){ return a===""?1:(b===""?-1:(a<b?-1:1)); }).map(function(k){return porMes[k];});
     var topRota=Object.keys(rota).map(function(k){return [k,rota[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
 
-    return { totalNotas:totalNotas, valorTotal:valorTotal, sit:sit, comProc:comProc, semProcesso:semProcesso,
-             expedida:expedida, aguardando:aguardando, emProcesso:emProcesso, statusCount:statusCount,
-             nfsNoSistema:Object.keys(comProcSet).length,
-             procCount:procArr.length, minCount:minArr.length,
-             topRota:topRota, entOK:entOK, entPend:entPend,
-             mensal:mensalAtivo, mensalSemData:mensalSemData };
+    return { totalNotas:total, comProc:total-semProcesso.length, semProcesso:semProcesso,
+             procCount:procArr.length, minCount:minArr.length, entOK:entOK, ocorr:ocorr, ultima:ultima,
+             valorTotal:mensal.reduce(function(s,x){return s+x.valor;},0),
+             comValor:mensal.reduce(function(s,x){return s+x.comValor;},0),
+             topRota:topRota, mensal:mensal, temXml:xi.temItens };
   }
 
   var MTL_RED="#E4002B";
   function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
-  var SIT_COLOR={ "FINALIZADA":"#3ddc97","EM TRANSPORTE":"#ffd23f","NOVA CARGA":"#4d9fff","CANCELADA":"#ff4d6d" };
 
   function kpi(label,value,sub){
     return '<div class="kpi"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+value+'</div>'+(sub?'<div class="kpi-foot"><span>'+sub+'</span></div>':'')+'</div>';
   }
 
   function render(a){
-    // KPIs
-    var pctSem=Math.round(a.semProcesso.length/(a.totalNotas||1)*100);
-    var totalExp=a.expedida+a.aguardando||1, pctExp=Math.round(a.expedida/totalExp*100);
+    var pctSem=Math.round(a.semProcesso.length/(a.totalNotas||1)*100), pctCom=100-pctSem;
+    var carregando=a.temXml?"":" · XML carregando…";
     var k=$("#kpi-mattel");
     if(k) k.innerHTML =
-      kpi("Notas na planilha", fmtInt(a.totalNotas), "período 2026") +
+      kpi("Notas Mattel", fmtInt(a.totalNotas), fmtInt(a.comProc)+" em processo"+carregando) +
       kpi("Sem processo", '<span style="color:'+MTL_RED+'">'+fmtInt(a.semProcesso.length)+'</span>', pctSem+"% do total") +
-      kpi("Expedidas", fmtInt(a.expedida), pctExp+"% dos itens") +
-      kpi("Aguardando exp.", fmtInt(a.aguardando), a.procCount+" processos") +
-      kpi("Valor NF-e", fmtBRL(a.valorTotal), "acumulado") +
-      kpi("Minutas", fmtInt(a.minCount), a.entOK+" entregues");
+      kpi("Processos", fmtInt(a.procCount), "coletas no sistema") +
+      kpi("Última coleta", a.ultima?a.ultima.slice(8)+"/"+a.ultima.slice(5,7):"—", a.ultima?a.ultima.slice(0,4):"") +
+      kpi("Minutas", fmtInt(a.minCount), fmtInt(a.entOK)+" entregues") +
+      kpi("Valor NF-e", fmtBRL(a.valorTotal), fmtInt(a.comValor)+" notas com valor");
 
-    // Painel cruzamento (barra + resumo)
-    var pctCom=100-pctSem;
     var cruz=$("#mtl-cruz");
     if(cruz) cruz.innerHTML =
       '<div style="display:flex;align-items:flex-end;gap:14px;margin:6px 0 14px">'+
         '<div style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:54px;line-height:.9;color:'+MTL_RED+'">'+fmtInt(a.semProcesso.length)+'</div>'+
-        '<div style="color:var(--ink-dim);padding-bottom:6px">de '+fmtInt(a.totalNotas)+' notas<br><span style="color:var(--ink-muted);font-size:12px">ainda sem coleta/expedição no sistema</span></div>'+
+        '<div style="color:var(--ink-dim);padding-bottom:6px">de '+fmtInt(a.totalNotas)+' notas<br><span style="color:var(--ink-muted);font-size:12px">fora de qualquer processo de coleta</span></div>'+
       '</div>'+
       '<div style="height:12px;background:var(--bg);border-radius:8px;overflow:hidden;display:flex">'+
         '<i style="display:block;height:100%;width:'+pctCom+'%;background:var(--green)"></i>'+
@@ -3836,81 +3841,86 @@ html[data-tema="portoex"] .footer{color:#7a879e}
         '<span><b style="color:var(--ink)">'+fmtInt(a.semProcesso.length)+'</b> pendentes ('+pctSem+'%)</span>'+
       '</div>';
 
-    // Tabela de pendentes
-    var tb=$("#tableMtlPend");
+    var esc=function(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); };
+    var L=' style="text-align:left"';
+    var tb=$("#tableMtlPend"), LIM=40;
     if(tb){
-      var rowsHtml = a.semProcesso.slice(0,40).map(function(x){
-        return '<tr><td style="text-align:left">NF '+x.nf+'</td><td style="text-align:left">'+x.dst+'</td><td style="text-align:left">'+(x.sit||"—")+'</td></tr>';
+      var rowsHtml=a.semProcesso.slice(0,LIM).map(function(x){
+        return "<tr><td"+L+">NF "+esc(x.nf)+"</td><td"+L+">"+esc(x.dst||"—")+"</td><td"+L+">"+(x.mes?mesLabel(x.mes):"—")+"</td><td"+L+">"+x.origem.join(" + ")+"</td></tr>";
       }).join("");
-      if(!rowsHtml) rowsHtml='<tr><td colspan="3" style="text-align:left;color:var(--green)">Todas as notas da planilha já têm processo registrado ✔</td></tr>';
-      tb.innerHTML='<thead><tr><th style="text-align:left">Nota Fiscal</th><th style="text-align:left">Destino</th><th style="text-align:left">Situação</th></tr></thead><tbody>'+rowsHtml+'</tbody>';
+      if(!rowsHtml) rowsHtml="<tr><td colspan=\"4\" style=\"text-align:left;color:var(--green)\">Todas as notas já têm processo registrado ✔</td></tr>";
+      else if(a.semProcesso.length>LIM) rowsHtml+="<tr><td colspan=\"4\" style=\"text-align:left;color:var(--ink-muted)\">Mostrando "+LIM+" de "+fmtInt(a.semProcesso.length)+" notas</td></tr>";
+      tb.innerHTML="<thead><tr><th"+L+">Nota Fiscal</th><th"+L+">Destino</th><th"+L+">Mês</th><th"+L+">Onde aparece</th></tr></thead><tbody>"+rowsHtml+"</tbody>";
     }
 
-    // Insight
     var ins=$("#insight-mattel");
     if(ins){
-      ins.className = "insight"+(pctSem>20?" warn":" good");
-      ins.innerHTML = pctSem>0
-        ? '<b>'+fmtInt(a.semProcesso.length)+' notas</b> ('+pctSem+'%) da planilha ainda não têm processo de coleta/expedição registrado no ETIQUETAS-MATTEL. A lista acima é a fila de ação.'
-        : 'Todas as notas da planilha já estão refletidas no sistema de coleta/expedição.';
+      ins.className="insight"+(pctSem>20?" warn":" good");
+      ins.innerHTML=a.semProcesso.length
+        ? '<b>'+fmtInt(a.semProcesso.length)+' notas</b> ('+pctSem+'%) ainda não estão em nenhum processo de coleta do ETIQUETAS-MATTEL. A lista acima é a fila de ação.'
+        : 'Todas as notas já estão em processos de coleta.';
+    }
+
+    // ---- tabela mensal ----
+    var mm=a.mensal, tm=$("#tableMtlMensal");
+    if(tm){
+      var T={processos:0,notas:0,minutas:0,comXml:0,pecas:0,comValor:0,volumes:0,peso:0,valor:0};
+      var linha=function(nome,x,st){
+        var ou=function(c,v){ return c?v:"—"; };
+        return "<tr"+(st||"")+"><td"+L+">"+nome+"</td><td>"+ou(x.processos,fmtInt(x.processos))+"</td><td>"+fmtInt(x.notas)+"</td><td>"+ou(x.minutas,fmtInt(x.minutas))+
+          "</td><td>"+ou(x.comXml,fmtInt(Math.round(x.pecas)))+"</td><td>"+ou(x.comXml,fmtInt(x.comXml))+
+          "</td><td>"+ou(x.comValor,fmtInt(Math.round(x.volumes)))+"</td><td>"+ou(x.comValor,fmtInt(Math.round(x.peso)))+"</td><td>"+ou(x.comValor,fmtBRL(x.valor))+"</td><td>"+ou(x.comValor,fmtInt(x.comValor))+"</td></tr>";
+      };
+      var body=mm.map(function(x){ Object.keys(T).forEach(function(c){T[c]+=x[c];}); return linha(x.k?mesLabel(x.k):"sem data",x); }).join("");
+      tm.innerHTML="<thead><tr><th"+L+">Mês</th><th>Processos</th><th>Notas</th><th>Minutas</th><th>Peças (XML)</th><th>Notas c/ XML</th><th>Volumes</th><th>Peso (kg)</th><th>Valor NF-e</th><th>Notas c/ valor</th></tr></thead><tbody>"+body+linha("Total",T,' style="font-weight:700"')+"</tbody>";
     }
 
     // ---- Charts ----
     if(typeof Chart==="undefined") return;
     var gridC=css("--grid")||"rgba(255,255,255,.06)", ink=css("--ink-dim")||"#a4adc4";
     function mk(id,cfg){ var c=$("#"+id); if(!c) return; if(charts[id]) charts[id].destroy(); charts[id]=new Chart(c.getContext("2d"),window.portoexYoY?window.portoexYoY(cfg):cfg); }
-    var baseOpts={ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:ink}},datalabels:{display:false}}, scales:{x:{ticks:{color:ink},grid:{color:gridC}},y:{ticks:{color:ink},grid:{color:gridC}}} };
+    function eixos(){ return {x:{beginAtZero:true,ticks:{color:ink},grid:{color:gridC}},y:{beginAtZero:true,ticks:{color:ink},grid:{color:gridC}}}; }
+    var semLeg={legend:{display:false},datalabels:{display:false}};
+    function dl(fmt){ return {legend:{display:false},datalabels:{display:true,anchor:"end",align:"end",color:ink,font:{size:11,weight:"600"},formatter:fmt}}; }
 
-    // expedição (doughnut)
-    mk("chartMtlExp",{ type:"doughnut",
-      data:{ labels:["Expedidas","Aguardando"], datasets:[{ data:[a.expedida,a.aguardando], backgroundColor:["#3ddc97","#ffd23f"], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:"62%", plugins:{legend:{position:"right",labels:{color:ink}},datalabels:{display:false}} } });
+    // situação das minutas
+    var ocK=Object.keys(a.ocorr).sort(function(x,y){return a.ocorr[y]-a.ocorr[x];});
+    var exY=eixos(); exY.y.ticks={color:ink,autoSkip:false,font:{size:10}}; exY.y.grid={display:false};
+    mk("chartMtlExp",{ type:"bar",
+      data:{ labels:ocK.map(function(s){ s=s.charAt(0)+s.slice(1).toLowerCase(); return s.length>34?s.slice(0,33)+"…":s; }),
+        datasets:[{ label:"Minutas", data:ocK.map(function(s){return a.ocorr[s];}),
+          backgroundColor:ocK.map(function(s){ return /^ENTREGA REALIZADA/.test(s)?"#3ddc97":"#4d9fff"; }), borderRadius:5 }] },
+      options:{ responsive:true, maintainAspectRatio:false, indexAxis:"y", layout:{padding:{right:28}}, plugins:dl(function(v){return v;}), scales:exY } });
 
-    // valor por situação (bar horizontal)
-    var sitK=Object.keys(a.sit).sort(function(x,y){return a.sit[y]-a.sit[x];});
+    var mv=mm.filter(function(x){return x.k&&x.comValor;});
     mk("chartMtlSit",{ type:"bar",
-      data:{ labels:sitK.map(function(s){return s[0]+s.slice(1).toLowerCase();}),
-        datasets:[{ label:"Notas", data:sitK.map(function(s){return a.sit[s];}), backgroundColor:sitK.map(function(s){return SIT_COLOR[s]||"#6b7691";}), borderRadius:6 }] },
-      options:Object.assign({},baseOpts,{indexAxis:"y",plugins:{legend:{display:false},datalabels:{display:false}}}) });
+      data:{ labels:mv.map(function(x){return mesLabel(x.k);}),
+        datasets:[{ label:"Valor NF-e", data:mv.map(function(x){return Math.round(x.valor);}), backgroundColor:"#4d9fff", borderRadius:6 }] },
+      options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}},
+        plugins:dl(function(v){ return v?(v/1e6).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" mi":""; }),
+        scales:(function(){ var e=eixos(); e.y.ticks={color:ink,callback:function(v){return "R$ "+(v/1e6).toLocaleString("pt-BR")+" mi";}}; return e; })() } });
 
-    // top rotas (bar)
     mk("chartMtlRota",{ type:"bar",
       data:{ labels:a.topRota.map(function(r){return r[0];}),
-        datasets:[{ label:"Notas", data:a.topRota.map(function(r){return r[1];}),
-          backgroundColor:function(){var g=$("#chartMtlRota").getContext("2d").createLinearGradient(0,0,0,300);g.addColorStop(0,MTL_RED);g.addColorStop(1,"#B00020");return g;}(), borderRadius:6 }] },
-      options:Object.assign({},baseOpts,{plugins:{legend:{display:false},datalabels:{display:false}}}) });
+        datasets:[{ label:"Notas", data:a.topRota.map(function(r){return r[1];}), backgroundColor:MTL_RED, borderRadius:6 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:semLeg, scales:eixos() } });
 
-    // ---- MENSAL: combo (barras=notas, linha=volumes) ----
-    var mm=a.mensal||[];
+    // mensal: barras = notas, linha = peças (mês sem XML fica sem ponto)
+    var mc=mm.filter(function(x){return x.k;});
     mk("chartMtlMensal",{ type:"bar",
-      data:{ labels:mm.map(function(x){return x.mes;}),
+      data:{ labels:mc.map(function(x){return mesLabel(x.k);}),
         datasets:[
-          { type:"bar", label:"Notas", yAxisID:"y", data:mm.map(function(x){return x.notas;}),
-            backgroundColor:function(){var c=$("#chartMtlMensal");if(!c)return MTL_RED;var g=c.getContext("2d").createLinearGradient(0,0,0,320);g.addColorStop(0,MTL_RED);g.addColorStop(1,"#B00020");return g;}(),
-            borderRadius:6, order:2 },
-          { type:"line", label:"Volumes", yAxisID:"y1", data:mm.map(function(x){return x.volumes;}),
-            borderColor:"#ffd23f", backgroundColor:"#ffd23f", borderWidth:2, tension:.3,
-            pointRadius:3, pointBackgroundColor:"#ffd23f", order:1 }
+          { type:"bar", label:"Notas", yAxisID:"y", data:mc.map(function(x){return x.notas;}), backgroundColor:MTL_RED, borderRadius:6, order:2 },
+          { type:"line", label:"Peças (XML)", yAxisID:"y1", data:mc.map(function(x){return x.comXml?Math.round(x.pecas):null;}),
+            borderColor:"#ffd23f", backgroundColor:"#ffd23f", borderWidth:2, tension:.3, pointRadius:3, pointBackgroundColor:"#ffd23f", order:1 }
         ] },
       options:{ responsive:true, maintainAspectRatio:false,
         plugins:{ legend:{labels:{color:ink}}, datalabels:{display:false} },
         scales:{
           x:{ ticks:{color:ink}, grid:{color:gridC} },
           y:{ position:"left", beginAtZero:true, ticks:{color:ink}, grid:{color:gridC}, title:{display:true,text:"Notas",color:ink} },
-          y1:{ position:"right", beginAtZero:true, ticks:{color:"#ffd23f"}, grid:{drawOnChartArea:false}, title:{display:true,text:"Volumes",color:"#ffd23f"} }
+          y1:{ position:"right", beginAtZero:true, ticks:{color:"#ffd23f"}, grid:{drawOnChartArea:false}, title:{display:true,text:"Peças",color:"#ffd23f"} }
         } } });
-
-    // ---- tabela mensal ----
-    var tm=$("#tableMtlMensal");
-    if(tm){
-      var totN=0,totV=0,totP=0,totVal=0;
-      var body=mm.map(function(x){
-        totN+=x.notas; totV+=x.volumes; totP+=x.peso; totVal+=x.valor;
-        return "<tr><td style=\"text-align:left\">"+x.mes+"</td><td>"+fmtInt(x.notas)+"</td><td>"+fmtInt(Math.round(x.volumes))+"</td><td>"+fmtInt(Math.round(x.peso))+"</td><td>"+fmtBRL(x.valor)+"</td></tr>";
-      }).join("");
-      var foot="<tr style=\"font-weight:700\"><td style=\"text-align:left\">Total</td><td>"+fmtInt(totN)+"</td><td>"+fmtInt(Math.round(totV))+"</td><td>"+fmtInt(Math.round(totP))+"</td><td>"+fmtBRL(totVal)+"</td></tr>";
-      tm.innerHTML="<thead><tr><th style=\"text-align:left\">Mês</th><th>Notas</th><th>Volumes</th><th>Peso (kg)</th><th>Valor NF-e</th></tr></thead><tbody>"+body+foot+"</tbody>";
-    }
   }
 
   // ===== DASHBOARD OPERACIONAL (só leitura) — replica o Dashboard do ETIQUETAS-MATTEL =====
@@ -3922,16 +3932,16 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     AGUARDANDO_EXP:{label:"AGUARDANDO EXP",cor:"#7c8cff"},
     EXPEDIDA:{label:"EXPEDIDA",cor:"#22c55e"}
   };
-  var dashXmlCache=null, dashXmlTried=false;
+  var dashXmlCache=null, dashXmlEm=0, dashXmlReq=null, XML_MS=30*60*1000;
 
-  // Volumes por NF a partir do notas-xml-data (4MB) — carregado sob demanda, com timeout.
+  // Itens por NF a partir do notas-xml-data (~7 MB): recarrega no máximo a cada
+  // 30 min; se falhar, mantém a última versão boa e tenta de novo no próximo ciclo.
   function loadDashXML(){
-    if(dashXmlTried) return Promise.resolve(dashXmlCache);
-    dashXmlTried=true;
-    var to=new Promise(function(res){ setTimeout(function(){res(null);}, 12000); });
-    var fetchXml=loadFB("notas-xml-data").then(function(d){ dashXmlCache=d||null; return dashXmlCache; })
-                                         .catch(function(){ return null; });
-    return Promise.race([fetchXml,to]);
+    if(dashXmlCache && Date.now()-dashXmlEm<XML_MS) return Promise.resolve(dashXmlCache);
+    if(!dashXmlReq) dashXmlReq=loadFB("notas-xml-data").then(function(d){ if(d){ dashXmlCache=d; dashXmlEm=Date.now(); } })
+      .catch(function(e){ console.warn("[Mattel] XML não carregou:",e.message||e); })
+      .then(function(){ dashXmlReq=null; return dashXmlCache; });
+    return dashXmlReq;
   }
 
   // O notas-xml-data é {items:[{nf,cod,sku,item,qtd},...], meta, minutas, files}.
@@ -3989,6 +3999,14 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     var nfsGlobais={}; procs.forEach(function(p){p.nfs.forEach(function(nf){nfsGlobais[nfKey(nf)]=1;});});
     minArr.forEach(function(m){ if(extractNFs(m).some(function(nf){return nfsGlobais[nfKey(nf)];})) minutasSet[m.id||m.codigo||JSON.stringify(m).slice(0,20)]=1; });
 
+    var skus={}; Object.keys(xi.skusPorNf).forEach(function(nf){ if(nfsSet[nfKey(nf)]) Object.keys(xi.skusPorNf[nf]).forEach(function(c){skus[c]=1;}); });
+    var nota=$("#dashop-nota");
+    if(nota){
+      var semStatus=procArr.every(function(p){ return !p.statusNfs || !Object.keys(p.statusNfs).length; });
+      nota.style.display=semStatus?"block":"none";
+      nota.textContent=semStatus?"Nenhuma nota tem status gravado no ETIQUETAS-MATTEL. Por isso todas aparecem como NÃO COLETADA e o Expedido fica zerado, como no Dashboard do próprio sistema.":"";
+    }
+
     // KPIs
     var kp=$("#kpi-dashop");
     if(kp) kp.innerHTML =
@@ -3996,7 +4014,7 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       kpiBox("Notas fiscais", fmtInt(Object.keys(nfsSet).length)) +
       kpiBox("Minutas", fmtInt(Object.keys(minutasSet).length)) +
       kpiBox("Volumes (peças)", temVol?fmtInt(Math.round(totalVol)):"—", temVol?"":"carregando XML…") +
-      kpiBox("SKUs distintos", temVol?fmtInt(xi.totalSkus):"—", temVol?"":"carregando XML…") +
+      kpiBox("SKUs distintos", temVol?fmtInt(Object.keys(skus).length):"—", temVol?"":"carregando XML…") +
       kpiBox("Expedidas", fmtInt(statusCount.EXPEDIDA)) +
       kpiBox("Aguardando", fmtInt(statusCount.AGUARDANDO_EXP));
 
@@ -4022,13 +4040,12 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       });
     });
     var mesesVol=Object.keys(porMesVol).filter(function(k){return k!=="—";}).sort();
-    var MESES_DASH=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
     // rótulo numérico acima de cada barra (esconde zeros p/ não poluir)
     var dlTop={ display:function(c){ return (c.dataset.data[c.dataIndex]||0)>0; },
       anchor:"end", align:"end", color:ink, font:{size:10,weight:"600"},
       formatter:function(v){ return v? v.toLocaleString("pt-BR") : ""; } };
     mk("chartDashVol",{ type:"bar",
-      data:{ labels:mesesVol.map(function(k){ return (MESES_DASH[+k.split("-")[1]-1]||k); }),
+      data:{ labels:mesesVol.map(mesLabel),
         datasets:[
           { label:"Coletado", data:mesesVol.map(function(k){return Math.round(porMesVol[k].col);}), backgroundColor:"#4f6ef7", borderRadius:5 },
           { label:"Expedido", data:mesesVol.map(function(k){return Math.round(porMesVol[k].exp);}), backgroundColor:"#22c55e", borderRadius:5 }
@@ -4099,24 +4116,24 @@ html[data-tema="portoex"] .footer{color:#7a879e}
 
     Promise.all([pCSV,pPROC,pMIN]).then(function(res){
       var notas=rowsToObjs(res[0]);
-      var a=analyze(notas,res[1],res[2]);
-      render(a);
-      // Dashboard operacional (abaixo): usa os mesmos processos/minutas.
-      // Volumes/SKUs dependem do notas-xml-data (pesado) — carregado sob demanda.
-      renderDashOperacional(res[1], res[2], null);
-      loadDashXML().then(function(xml){ if(xml) renderDashOperacional(res[1], res[2], xml); });
+      function pintar(xml){ var r=analyze(notas,res[1],res[2],xml); render(r); renderDashOperacional(res[1],res[2],xml); return r; }
+      // Mostra já o que chegou; o XML (pesado) completa peças, SKUs e destinos em seguida.
+      var antigo=dashXmlCache, a=pintar(antigo);
+      loadDashXML().then(function(xml){ if(xml&&xml!==antigo) pintar(xml); });
       loaded=true;
       // Diagnóstico: se alguma fonte do sistema veio vazia/erro, avisa em vez de esconder.
       var probFB = (typeof diag.proc!=="number"||diag.proc===0) && (typeof diag.min!=="number"||diag.min===0);
       if(probFB){
-        setStatus("Planilha OK ("+(a.totalNotas)+" notas), mas o sistema ETIQUETAS-MATTEL não retornou dados "+
+        setStatus("Planilha OK ("+notas.length+" notas), mas o sistema ETIQUETAS-MATTEL não retornou dados "+
                   "[processos: "+diag.proc+" · minutas: "+diag.min+"]. Verifique o acesso ao Firebase.", true);
       }else if(typeof diag.proc!=="number" || typeof diag.min!=="number"){
         setStatus("Carregado com aviso — processos: "+diag.proc+" · minutas: "+diag.min+".", true);
+      }else if(typeof diag.csv!=="number"){
+        setStatus("A planilha NOTAS MATTEL 2026 não carregou: faltam valor, peso e volumes das notas antigas.", true);
       }else{
         setStatus("",false);
       }
-      console.log("[Mattel] diagnóstico de carga:", diag, "| NFs no sistema:", a.nfsNoSistema);
+      console.log("[Mattel] diagnóstico de carga:", diag, "| notas:", a.totalNotas);
     }).catch(function(e){
       console.error("[Mattel]",e);
       setStatus("Falha ao carregar dados Mattel: "+(e.message||e),true);
