@@ -250,13 +250,6 @@ table.data tr:hover td{background:rgba(255,255,255,.02)}
 @media (max-width:640px){.header-inner,.nav,main,.footer{padding-left:16px;padding-right:16px}.kpi-grid{grid-template-columns:1fr}.page-head h2{font-size:24px}}
 /* ---- Mão de Obra: grade "por operação/mês" ---- */
 .op-months-grid{display:grid;gap:14px}
-.op-month-label .op-yoy-vs{color:var(--ink-muted);font-weight:500}
-.op-yoy-tracks{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-.op-yoy-tracks .op-bar-track{flex:none}
-.op-yoy-prev{height:16px!important}
-.op-yoy-prev .op-bar-fill span{font-size:10px;color:#e8ecf5}
-.op-yoy-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--ink-muted)}
-.op-yoy-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .op-month-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
 .op-month-label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .op-bars{display:flex;flex-direction:column;gap:8px}
@@ -433,7 +426,6 @@ html[data-tema="portoex"] .insight{background:#eef3fb;border-color:#cfdcf0;color
 html[data-tema="portoex"] .insight.warn{background:#fff4ec;border-color:#f5cfb3}
 html[data-tema="portoex"] .insight strong{color:#1A3A6E}
 html[data-tema="portoex"] .op-bar-fill span,html[data-tema="portoex"] .colab-name-chip{color:#fff}
-html[data-tema="portoex"] .op-yoy-prev .op-bar-fill span{color:#10233f}
 html[data-tema="portoex"] .dex-note{background:#eef3fb;border-color:#cfdcf0;color:#33445f}
 html[data-tema="portoex"] .dex-quem{background:#fff1e8;color:#b4470c;border-color:#f5c7a8}
 html[data-tema="portoex"] .pres-bar{background:rgba(255,255,255,.95)}
@@ -2716,41 +2708,28 @@ html[data-tema="portoex"] .footer{color:#7a879e}
   function renderMOOperacao(mo){
     const grid = document.getElementById('mo-op-grid'); grid.innerHTML='';
     let globalMax = 0;
-    const prevOf = m => (mo.prevIdx ? mo.prevIdx(m) : -1);
-    mo.ops.forEach(o => mo.active.forEach(m => { const j=prevOf(m); globalMax=Math.max(globalMax, o.monthly[m]||0, j>=0?(o.monthly[j]||0):0); }));
-    const mute = window.portoexMute || (c=>c);
+    mo.ops.forEach(o => mo.active.forEach(m => { globalMax=Math.max(globalMax, o.monthly[m]||0); }));
     if(!globalMax) globalMax = 1;
     grid.style.gridTemplateColumns = `repeat(${Math.min(mo.active.length,4)},1fr)`;
     mo.active.forEach(m => {
-      const j = prevOf(m);
-      const opsWithData = mo.ops.filter(o => o.monthly[m]>0 || (j>=0 && o.monthly[j]>0));
+      const opsWithData = mo.ops.filter(o => o.monthly[m]>0);
       const card = document.createElement('div');
       card.className = 'op-month-card';
-      card.innerHTML = `<div class="op-month-label">${mo.meses[m]}${j>=0?` <span class="op-yoy-vs">× ${mo.meses[j]}</span>`:''}</div><div class="op-bars"></div>`;
+      card.innerHTML = `<div class="op-month-label">${mo.meses[m]}</div><div class="op-bars"></div>`;
       const barsEl = card.querySelector('.op-bars');
-      opsWithData.sort((a,b)=>b.monthly[m]-a.monthly[m] || (j>=0?b.monthly[j]-a.monthly[j]:0)).forEach(op => {
+      opsWithData.sort((a,b)=>b.monthly[m]-a.monthly[m]).forEach(op => {
         const v = op.monthly[m]||0;
         const widthPct = Math.round(v/globalMax*100);
         const isRota = op.type==='ROTA';
         const cor = isRota?'#ff5b3a':'#4d9fff';
         const row = document.createElement('div');
         row.className = 'op-bar-row';
-        let trilhos = `<div class="op-bar-track"><div class="op-bar-fill" style="width:${widthPct}%;background:${cor}"><span>${v?fmt(v):''}</span></div></div>`;
-        if(j>=0){
-          const pv = op.monthly[j]||0;
-          trilhos = `<div class="op-yoy-tracks">${trilhos}<div class="op-bar-track op-yoy-prev" title="${mo.meses[j]}: ${fmt(pv)}"><div class="op-bar-fill" style="width:${Math.round(pv/globalMax*100)}%;background:${mute(cor,1)};outline:1px dashed ${cor}"><span>${pv?fmt(pv):''}</span></div></div></div>`;
-        }
+        const trilhos = `<div class="op-bar-track"><div class="op-bar-fill" style="width:${widthPct}%;background:${cor}"><span>${v?fmt(v):''}</span></div></div>`;
         row.innerHTML = `<div class="op-bar-name" title="${op.name}">${op.name}</div>
           ${trilhos}
           <span class="op-type-badge ${isRota?'op-type-rota':'op-type-exp'}">${isRota?'ROTA':'EXP'}</span>`;
         barsEl.appendChild(row);
       });
-      if(j>=0){
-        const leg = document.createElement('div');
-        leg.className = 'op-yoy-legend';
-        leg.innerHTML = `<span><i style="background:#e8ecf5"></i>${mo.meses[m]}</span><span><i style="background:#6b7489;outline:1px dashed #a4adc4"></i>${mo.meses[j]}</span>`;
-        card.appendChild(leg);
-      }
       if(!opsWithData.length){
         const empty = document.createElement('div');
         empty.style.cssText = 'font-size:11px;color:var(--ink-muted);padding:8px 0';
