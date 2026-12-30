@@ -2634,6 +2634,11 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     const cmpSet = new Set(mo.active); mo.active.forEach(i => { const j = mo.prevIdx(i); if(j>=0) cmpSet.add(j); });
     const cmpIdx = [...cmpSet].sort((a,b)=>a-b);
     const cmp = { meses:cmpIdx.map(i=>mo.meses[i]), total:cmpIdx.map(i=>mo.grand[i]), rota:cmpIdx.map(i=>mo.rota[i]), exp:cmpIdx.map(i=>mo.exp[i]) };
+    // Rota × Expedição: meses que só têm o total (2025 não tem separação por tipo na fonte)
+    // ficam fora, senão reservam espaço vazio e as colunas saem com larguras diferentes.
+    const tipoIdx = cmpIdx.filter(i=>mo.rota[i]>0 || mo.exp[i]>0);
+    const tipoBase = tipoIdx.length ? tipoIdx : cmpIdx;
+    cmp.tipo = { meses:tipoBase.map(i=>mo.meses[i]), rota:tipoBase.map(i=>mo.rota[i]), exp:tipoBase.map(i=>mo.exp[i]) };
     footerMO = 'MÃO DE OBRA ATUALIZADA ' + (activeMeses[activeMeses.length-1]||'—');
     updateFooter();
     if(!mo.active.length){
@@ -2672,9 +2677,9 @@ html[data-tema="portoex"] .footer{color:#7a879e}
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,right:14}},scales:baseScales,plugins:{legend:{display:false}}}
     });
     mkChart('chartMORotaExpMini', {
-      type:'bar', data:{labels:cmp.meses,datasets:[
-        {label:'Rota',data:cmp.rota,backgroundColor:'#ff5b3a',borderRadius:5,datalabels:dl('#ff5b3a','end','end')},
-        {label:'Expedição',data:cmp.exp,backgroundColor:'#4d9fff',borderRadius:5,datalabels:dl('#4d9fff','end','end')}
+      type:'bar', data:{labels:cmp.tipo.meses,datasets:[
+        {label:'Rota',data:cmp.tipo.rota,backgroundColor:'#ff5b3a',borderRadius:5,datalabels:dl('#ff5b3a','end','end')},
+        {label:'Expedição',data:cmp.tipo.exp,backgroundColor:'#4d9fff',borderRadius:5,datalabels:dl('#4d9fff','end','end')}
       ]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22,right:8}},scales:baseScales,plugins:{legend:{position:'top',align:'end'}}}
     });
@@ -2699,9 +2704,9 @@ html[data-tema="portoex"] .footer{color:#7a879e}
     grid.appendChild(kpiCard('Exp. último mês', fmt(e.curr), meses[meses.length-1]||'—', delta(e.curr,e.prev,true)));
 
     mkChart('chartMORotaExp', {
-      type:'bar', data:{labels:cmp.meses,datasets:[
-        {label:'Rota',data:cmp.rota,backgroundColor:'#ff5b3a',borderRadius:6,datalabels:dl('#ff5b3a','end','end')},
-        {label:'Expedição',data:cmp.exp,backgroundColor:'#4d9fff',borderRadius:6,datalabels:dl('#4d9fff','end','end')}
+      type:'bar', data:{labels:cmp.tipo.meses,datasets:[
+        {label:'Rota',data:cmp.tipo.rota,backgroundColor:'#ff5b3a',borderRadius:6,datalabels:dl('#ff5b3a','end','end')},
+        {label:'Expedição',data:cmp.tipo.exp,backgroundColor:'#4d9fff',borderRadius:6,datalabels:dl('#4d9fff','end','end')}
       ]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,right:14}},scales:baseScales,plugins:{legend:{position:'top',align:'end'}}}
     });
@@ -2818,9 +2823,9 @@ html[data-tema="portoex"] .footer{color:#7a879e}
         plugins:{legend: yoyOp ? {display:true,position:'top',align:'end',labels:{boxWidth:12,boxHeight:10,generateLabels:ch=>ch.data.datasets.map((d,i)=>({text:d.label,fillStyle:i<ch.data.datasets.length-1?'#6b7489':'#e8ecf5',strokeStyle:'transparent',datasetIndex:i,hidden:!ch.isDatasetVisible(i),fontColor:'#a4adc4'}))}} : {display:false}}}
     });
     mkChart('chartMOTipoAnual', {
-      type:'bar', data:{labels:cmp.meses,datasets:[
-        {label:'Rota',data:cmp.rota,backgroundColor:'#ff5b3a',borderRadius:6,datalabels:dl('#ff5b3a','end','end')},
-        {label:'Expedição',data:cmp.exp,backgroundColor:'#4d9fff',borderRadius:6,datalabels:dl('#4d9fff','end','end')}
+      type:'bar', data:{labels:cmp.tipo.meses,datasets:[
+        {label:'Rota',data:cmp.tipo.rota,backgroundColor:'#ff5b3a',borderRadius:6,datalabels:dl('#ff5b3a','end','end')},
+        {label:'Expedição',data:cmp.tipo.exp,backgroundColor:'#4d9fff',borderRadius:6,datalabels:dl('#4d9fff','end','end')}
       ]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,right:14}},scales:baseScales,plugins:{legend:{position:'top',align:'end'}}}
     });
